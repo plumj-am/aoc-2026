@@ -19,7 +19,7 @@ def best-score []: string -> int {
    let repeats = ($chars | length) - ($uniques | length)
    let best = $uniques
    | permutations
-   | each {|order| $order | str join | solve }
+   | each { str join | solve }
    | math max
 
    $best + $repeats * $LEN
