@@ -14,20 +14,15 @@ def solve []: string -> int {
 }
 
 def best-score []: string -> int {
-   let input = $in
-   $input
-   | split chars
-   | uniq
+   let chars = split chars
+   let uniques = $chars | uniq
+   let repeats = ($chars | length) - ($uniques | length)
+   let best = $uniques
    | permutations
-   | each {|order|
-      let ranking = $order | str join
-      $input
-      | split chars
-      | sort-by {|c| $ranking | str index-of $c }
-      | str join
-      | solve
-   }
+   | each {|order| $order | str join | solve }
    | math max
+
+   $best + $repeats * $LEN
 }
 
 def "main part1" [] { open input.txt | str trim | solve }
