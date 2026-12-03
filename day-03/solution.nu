@@ -2,10 +2,10 @@
 def main [] { help main }
 
 def is-hash [r: int, c: int]: list<any> -> bool {
-   get --optional $r | get --optional $c | $in == "#"
+   try { get --optional $r | get --optional $c | $in == "#" } catch { false }
 }
 
-def solve [] {
+def "main part1" [] {
    let grid = open input.txt
    | str trim
    | lines
@@ -39,5 +39,43 @@ def solve [] {
    | math sum
 }
 
-def "main part1" [] { solve }
-def "main part2" [] { }
+def "main part2" [] {
+   let grid = open input.txt
+   | str trim
+   | lines
+   | split chars
+
+   let trees = $grid
+   | enumerate
+   | each {|row|
+      $row.item
+      | enumerate
+      | where item == "#"
+      | each {|cell| {r: $row.index, c: $cell.index} }
+   }
+   | flatten
+
+   $trees
+   | enumerate
+   | par-each {|placed|
+      let a = $placed.item
+      $trees
+      | skip ($placed.index + 1)
+      | reduce --fold 0 {|b, acc|
+         $acc + (do {
+            let dr = $b.r - $a.r
+            let dc = $b.c - $a.c
+
+            ((if (($grid | is-hash ($a.r - $dc) ($a.c + $dr))
+              and ($grid | is-hash ($b.r - $dc) ($b.c + $dr))
+             ) { 1 } else { 0 })
+            +
+             (if (($grid | is-hash ($a.r + $dc) ($a.c - $dr))
+              and ($grid | is-hash ($b.r + $dc) ($b.c - $dr))
+             ) { 1 } else { 0 }))
+         })
+      }
+   }
+   | math sum
+   | $in // 4
+}
