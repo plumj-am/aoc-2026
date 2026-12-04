@@ -7,7 +7,7 @@ def solve [] {
       let chars = $in | split chars
       1..($chars | length)
       | where {|p|
-         | seq 0 ($p - 1)
+         seq 0 ($p - 1)
          | all {|c|
             $chars
             | skip $c
